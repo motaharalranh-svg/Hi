@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075642">
+<title>دفتر الحسابات اليومية</title>
+<style>
+:root{--green:#075642;--green2:#0c765a;--mint:#e9f8f0;--red:#b94b55;--pink:#fde8e8;--ink:#172522;--muted:#71807b;--line:#dce5e1;--bg:#f3f7f5;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#064b3b,#087458);color:white;padding:20px 16px;box-shadow:0 4px 18px #063d3025}
+.top{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:23px;margin:0 0 4px}.subtitle{opacity:.85;font-size:13px}
+header button{background:#ffffff24;color:white;border:1px solid #ffffff66;border-radius:10px;padding:9px 13px;cursor:pointer;font-family:inherit}
+main{max-width:1180px;margin:18px auto;padding:0 14px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.nav button{border:1px solid var(--line);background:white;padding:10px 15px;border-radius:11px;color:var(--green);font-weight:bold;cursor:pointer;font-family:inherit}
+.nav button.active{background:var(--green);color:white;border-color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 12px #183e2b08}
+.card .label{font-size:13px;color:var(--muted);margin-bottom:8px}.card strong{font-size:21px;color:var(--green);display:block;direction:ltr;text-align:right}
+.card.red strong{color:var(--red)}.card.gray strong{color:#394a45}
+.panel{margin-bottom:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:18px;margin:0;color:var(--green)}h3{margin:0 0 12px;font-size:16px}
+button{font-family:inherit;touch-action:manipulation}.primary{background:var(--green);color:white;border:0;border-radius:10px;padding:11px 16px;font-weight:bold;cursor:pointer}
+.secondary{background:#edf5f1;color:var(--green);border:1px solid #d3e5dc;border-radius:10px;padding:10px 13px;cursor:pointer}
+.whatsapp-btn{background:#128c7e;color:#fff;border:0;border-radius:10px;padding:10px 13px;font-weight:bold;cursor:pointer}
+.danger{background:#fff0f0;color:#a3343e;border:1px solid #f1caca;border-radius:8px;padding:7px 10px;cursor:pointer}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d4dfda;border-radius:9px;background:#fff;font:inherit;color:var(--ink);min-width:0}
+label{display:block;font-size:13px;color:#53635d;margin-bottom:6px}
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.field.full{grid-column:1/-1}.form-actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.action-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:700px;font-size:14px}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#edf0f2;color:#263c35}tbody tr:hover{background:#f8fbf9}
+.amount{direction:ltr;text-align:right;font-weight:bold}.positive{color:var(--green)}.negative{color:var(--red)}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:var(--mint);color:var(--green);font-size:12px}
+.badge.out{background:var(--pink);color:var(--red)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:end}.toolbar .field{min-width:150px;flex:1}
+.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:26px}
+.small{font-size:12px;color:var(--muted)}
+.account-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.account-tile{border:1px solid var(--line);background:white;border-radius:14px;padding:15px;text-align:right;cursor:pointer}
+.account-tile:hover{border-color:var(--green)}
+.account-tile b{display:block;color:var(--green);font-size:16px;margin-bottom:6px}.account-tile strong{font-size:18px}
+footer{text-align:center;color:#8a9992;font-size:12px;padding:16px}
+@media(max-width:760px){.cards,.account-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.cards{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+@media print{
+  header,.nav,.no-print,footer{display:none!important}
+  body{background:#fff!important;color:#172522!important}
+  body.printing-report .screen-only{display:none!important}
+  body.printing-report #printArea{display:block!important;width:100%}
+  .print-head{background:#075642!important;color:#fff!important;border-radius:10px;padding:16px;text-align:center;margin-bottom:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-info{border:1px solid #cbd8d2;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  #printArea table{width:100%;min-width:0;border-collapse:collapse;font-size:12px}
+  #printArea th,#printArea td{border:1px solid #cbd2ce;padding:7px 6px;white-space:normal;text-align:right}
+  #printArea th{background:#e7e9ed!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-totals{margin-top:14px;border:1.5px solid #075642;border-radius:10px;padding:12px;background:#f0faf4!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .total-row{display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid #d4e4da}
+  .total-row:last-child{border:0;font-weight:bold}
+  .total-in{background:#d9f6e8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .total-out{background:#fde5e5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .total-balance{background:#e9eaed!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<div class="screen-only">
+<header>
+ <div class="top">
+  <div><h1>دفتر الحسابات اليومية</h1><div class="subtitle">إدارة حسابات القات والمبيعات والمصروفات والسلف</div></div>
+  <div class="no-print">
+   <button type="button" onclick="exportData()">تصدير نسخة احتياطية</button>
+   <button type="button" onclick="document.getElementById('importFile').click()">استعادة نسخة</button>
+   <input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)">
+  </div>
+ </div>
+</header>
+<main>
+ <nav class="nav no-print">
+  <button type="button" class="active" data-page="home" onclick="showPage('home',this)">الرئيسية</button>
+  <button type="button" data-page="transactions" onclick="showPage('transactions',this)">سجل العمليات</button>
+  <button type="button" data-page="accounts" onclick="showPage('accounts',this)">الحسابات</button>
+  <button type="button" data-page="reports" onclick="showPage('reports',this)">التقارير</button>
+ </nav>
+
+ <section id="home">
+  <div class="cards">
+   <div class="card"><div class="label">إجمالي الدخل</div><strong id="totalIn">0</strong></div>
+   <div class="card red"><div class="label">إجمالي الخرج</div><strong id="totalOut">0</strong></div>
+   <div class="card gray"><div class="label">صافي الرصيد</div><strong id="netTotal">0</strong></div>
+   <div class="card"><div class="label">عدد العمليات</div><strong id="totalOps">0</strong></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h2>الحسابات</h2><button type="button" class="primary no-print" onclick="showPage('transactions')">＋ إضافة عملية</button></div>
+   <div class="account-grid" id="accountTiles"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h2>آخر العمليات</h2><button type="button" class="secondary no-print" onclick="showPage('transactions')">عرض السجل الكامل</button></div>
+   <div class="tablewrap" id="recentTable"></div>
+  </div>
+ </section>
+
+ <section id="transactions" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><h2 id="formTitle">إضافة عملية جديدة</h2><span class="small">يتم حفظ البيانات تلقائياً على هذا الجهاز</span></div>
+   <form id="txForm" onsubmit="saveTx(event)">
+    <input type="hidden" id="editId">
+    <div class="formgrid">
+     <div class="field"><label>الحساب</label><select id="account" required onchange="onAccountChange()"></select></div>
+     <div class="field"><label>التاريخ</label><input type="date" id="date" required></div>
+     <div class="field"><label id="operationLabel">نوع العملية</label><select id="operationKind" required onchange="updateFields();calculateQatAmount()"></select></div>
+     <div class="field full" id="descriptionField"><label id="descriptionLabel">البيان / الوصف</label><input id="description" required placeholder="اكتب تفاصيل العملية"></div>
+     <div class="field hidden" id="personNameField"><label id="personNameLabel">اسم العامل / الملقط</label><input id="personName" placeholder="اكتب الاسم"></div>
+     <div class="field hidden" id="gardenNameField"><label>اسم الجربة</label><input id="gardenName" placeholder="مثال: الحاجز الأعلى أو جربة أخرى"></div>
+     <div class="field hidden" id="qatVarietyField"><label>نوع القات</label><select id="qatVariety"><option value="روس">روس</option><option value="عواض">عواض</option></select></div>
+     <div class="field hidden" id="qtyField"><label>العدد</label><input type="number" id="quantity" min="0" step="any" placeholder="أدخل العدد" oninput="calculateQatAmount()"></div>
+     <div class="field hidden" id="priceField"><label>سعر الربطة</label><input type="number" id="unitPrice" min="0" step="any" placeholder="أدخل سعر الربطة" oninput="calculateQatAmount()"></div>
+     <div class="field"><label id="amountLabel">المبلغ (ريال يمني)</label><input type="number" id="amount" min="0.01" step="any" required placeholder="أدخل المبلغ"></div>
+     <div class="field"><label>ملاحظات (اختياري)</label><input id="notes" placeholder="ملاحظات إضافية"></div>
+     <div class="form-actions"><button class="primary" type="submit">حفظ العملية</button><button class="secondary" type="button" onclick="resetForm()">إلغاء</button></div>
+    </div>
+   </form>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h2>سجل العمليات</h2><button type="button" class="secondary no-print" onclick="window.print()">طباعة السجل</button></div>
+   <div class="toolbar no-print">
+    <div class="field"><label>تصفية حسب الحساب</label><select id="filterAccount" onchange="renderTransactions()"><option value="">كل الحسابات</option></select></div>
+    <div class="field"><label>من تاريخ</label><input type="date" id="fromDate" onchange="renderTransactions()"></div>
+    <div class="field"><label>إلى تاريخ</label><input type="date" id="toDate" onchange="renderTransactions()"></div>
+    <div class="field"><label>بحث في البيان</label><input id="searchText" oninput="renderTransactions()" placeholder="اكتب كلمة للبحث"></div>
+   </div>
+   <div class="tablewrap" id="transactionsTable"></div>
+  </div>
+ </section>
+
+ <section id="accounts" class="hidden">
+  <div class="panel">
+   <div class="panel-head"><h2>ملخص الحسابات</h2><button type="button" class="secondary no-print" onclick="window.print()">طباعة</button></div>
+   <div class="tablewrap" id="accountSummary"></div>
+  </div>
+  <div class="panel">
+   <h3>إضافة حساب جديد</h3>
+   <div class="toolbar"><div class="field"><label>اسم الحساب</label><input id="newAccount" placeholder="مثال: حساب مورد جديد"></div><button type="button" class="primary" onclick="addAccount()">إضافة الحساب</button></div>
+   <p class="small">يمكنك إضافة حسابات أخرى حسب حاجتك. لا يمكن حذف الحسابات الأساسية.</p>
+  </div>
+ </section>
+
+ <section id="reports" class="hidden">
+  <div class="panel">
+   <div class="panel-head">
+    <h2>التقرير التفصيلي</h2>
+    <div class="action-group no-print">
+     <button type="button" class="secondary" onclick="printAccountReport()">طباعة الكشف / حفظ PDF</button>
+     <button type="button" class="whatsapp-btn" onclick="shareReportWhatsApp()">مشاركة واتساب</button>
+    </div>
+   </div>
+   <div class="toolbar no-print">
+    <div class="field"><label>الحساب</label><select id="reportAccount" onchange="renderReport()"><option value="">كل الحسابات</option></select></div>
+    <div class="field"><label>من تاريخ</label><input type="date" id="reportFrom" onchange="renderReport()"></div>
+    <div class="field"><label>إلى تاريخ</label><input type="date" id="reportTo" onchange="renderReport()"></div>
+   </div>
+   <div id="reportContent"></div>
+  </div>
+ </section>
+</main>
+<footer>دفتر الحسابات اليومية — تُحفظ البيانات محلياً داخل المتصفح على هذا الجهاز.</footer>
+</div>
+<div id="printArea"></div>
+
+<script>
+const DEFAULT_ACCOUNTS=['حساب القات','حسابات الجربه','الملقط','العامل'];
+let accounts=DEFAULT_ACCOUNTS.slice();
+let txs=[];
+try{
+ const savedAcc=JSON.parse(localStorage.getItem('da_accounts')||'null');
+ if(Array.isArray(savedAcc)&&savedAcc.length) accounts=savedAcc.map(a=>a==='الحاجز الأعلى'?'حسابات الجربه':a);
+ const savedTx=JSON.parse(localStorage.getItem('da_transactions')||'[]');
+ if(Array.isArray(savedTx)) txs=savedTx.map(t=>({...t,account:t.account==='الحاجز الأعلى'?'حسابات الجربه':t.account}));
+}catch(e){
+ accounts=DEFAULT_ACCOUNTS.slice();
+ txs=[];
+}
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(n)||0);
+const today=()=>new Date().toISOString().slice(0,10);
+function weekday(dateStr){
+ if(!dateStr)return '—';
+ const p=dateStr.split('-').map(Number);
+ if(p.length<3)return '—';
+ const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ return days[new Date(p[0],p[1]-1,p[2]).getDay()]||'—';
+}
+function persist(){
+ try{
+  localStorage.setItem('da_accounts',JSON.stringify(accounts));
+  localStorage.setItem('da_transactions',JSON.stringify(txs));
+ }catch(e){}
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function populateSelects(){
+ const opts=accounts.map(a=>`<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+ $('account').innerHTML=opts;
+ ['filterAccount','reportAccount'].forEach(id=>$(id).innerHTML='<option value="">كل الحسابات</option>'+opts);
+}
+function sumFor(list){return list.reduce((s,t)=>s+(t.type==='in'?Number(t.amount):-Number(t.amount)),0);}
+function accountTotals(a){
+ let list=txs.filter(t=>t.account===a);
+ return {
+  in:list.filter(t=>t.type==='in').reduce((s,t)=>s+Number(t.amount),0),
+  out:list.filter(t=>t.type==='out').reduce((s,t)=>s+Number(t.amount),0),
+  balance:sumFor(list),
+  count:list.length
+ };
+}
+function showPage(page){
+ ['home','transactions','accounts','reports'].forEach(p=>$(p).classList.toggle('hidden',p!==page));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ if(page==='home')renderHome();
+ if(page==='transactions')renderTransactions();
+ if(page==='accounts')renderAccounts();
+ if(page==='reports')renderReport();
+ window.scrollTo(0,0);
+}
+function accountProfile(account){
+ if(account==='حساب القات') return {title:'حساب القات',kind:'qat'};
+ if(account==='حسابات الجربه'||account==='الحاجز الأعلى') return {title:'حسابات الجربه',kind:'barrier'};
+ if(account==='الملقط') return {title:'الملقط',kind:'malaqat'};
+ if(account==='العامل') return {title:'العامل',kind:'worker'};
+ return {title:account,kind:'general'};
+}
+function operationOptions(account){
+ const kind=accountProfile(account).kind;
+ if(kind==='qat') return [{value:'بيع أجل / تسليم قات',flow:'in'},{value:'سحب',flow:'out'}];
+ if(kind==='barrier') return [{value:'الدخل',flow:'in'},{value:'الخرج',flow:'out'}];
+ if(kind==='malaqat'||kind==='worker') return [{value:'آجل',flow:'in'},{value:'نقد',flow:'out'}];
+ return [{value:'الدخل',flow:'in'},{value:'آجل',flow:'in'},{value:'نقد',flow:'out'},{value:'سحب',flow:'out'},{value:'الخرج',flow:'out'}];
+}
+function flowForKind(account,kind){
+ if(kind==='بيع'||kind==='الدخل')return 'in';
+ if(kind==='مصروف'||kind==='الخرج')return 'out';
+ const opt=operationOptions(account).find(x=>x.value===kind);
+ return opt?opt.flow:'in';
+}
+function kindForTransaction(t){
+ const raw=t.kind||'';
+ if(raw==='بيع'||raw==='الدخل')return 'الدخل';
+ if(raw==='مصروف'||raw==='الخرج')return 'الخرج';
+ if(raw)return raw;
+ const p=accountProfile(t.account).kind;
+ if(p==='qat')return t.type==='in'?'بيع أجل / تسليم قات':'سحب';
+ if(p==='barrier')return t.type==='in'?'الدخل':'الخرج';
+ if(p==='malaqat'||p==='worker')return t.type==='in'?'آجل':'نقد';
+ return t.type==='in'?'الدخل':'الخرج';
+}
+function updateFields(){
+ const account=$('account').value, profile=accountProfile(account);
+ const select=$('operationKind'), previous=select.value;
+ const options=operationOptions(account);
+ select.innerHTML=options.map(o=>`<option value="${escapeHtml(o.value)}">${escapeHtml(o.value)}</option>`).join('');
+ if(options.some(o=>o.value===previous)) select.value=previous;
+ const isQatSale=profile.kind==='qat'&&select.value==='بيع أجل / تسليم قات';
+ const isNamedAccount=profile.kind==='malaqat'||profile.kind==='worker';
+ const isGarden=profile.kind==='barrier';
+ $('personNameField').classList.toggle('hidden',!isNamedAccount);
+ $('gardenNameField').classList.toggle('hidden',!isGarden);
+ $('personNameLabel').textContent=profile.kind==='worker'?'اسم العامل':'اسم الملقط';
+ $('personName').required=isNamedAccount;
+ $('gardenName').required=isGarden;
+ $('qtyField').classList.toggle('hidden',!isQatSale);
+ $('priceField').classList.toggle('hidden',!isQatSale);
+ $('qatVarietyField').classList.toggle('hidden',!isQatSale);
+ $('operationLabel').textContent=profile.kind==='qat'?'نوع الحركة':profile.kind==='barrier'?'نوع العملية':(profile.kind==='malaqat'||profile.kind==='worker'?'طريقة الحساب':'نوع العملية');
+ $('descriptionLabel').textContent=profile.kind==='malaqat'?'بيان اللقاط / الموقع':profile.kind==='worker'?'بيان العمل / الموقع':profile.kind==='barrier'?'بيان الدخل أو الخرج':'البيان / الوصف';
+ $('description').placeholder=profile.kind==='malaqat'?'مثال: لقاط في الأعلى أو الأسفل':profile.kind==='worker'?'مثال: كسر القات، برحه في الأعلى...':profile.kind==='barrier'?'مثال: إيراد دخل، ديزل، سقي...':'اكتب تفاصيل العملية';
+ $('amountLabel').textContent=isQatSale?'إجمالي قيمة القات (ريال يمني)':'المبلغ (ريال يمني)';
+}
+function onAccountChange(){
+ updateFields();
+ $('formTitle').textContent='إضافة عملية جديدة — '+$('account').value;
+}
+function calculateQatAmount(){
+ if(accountProfile($('account').value).kind!=='qat'||$('operationKind').value!=='بيع أجل / تسليم قات')return;
+ const qty=Number($('quantity').value),price=Number($('unitPrice').value);
+ if(qty>0&&price>0)$('amount').value=(qty*price).toFixed(2);
+}
+function resetForm(){
+ $('txForm').reset();$('editId').value='';$('date').value=today();$('formTitle').textContent='إضافة عملية جديدة';
+ $('personName').value='';$('gardenName').value='';
+ updateFields();
+}
+function saveTx(e){
+ e.preventDefault();
+ const id=$('editId').value||String(Date.now());
+ const account=$('account').value,kind=$('operationKind').value;
+ const item={
+  id,account,date:$('date').value,type:flowForKind(account,kind),kind,
+  description:$('description').value.trim(),variety:accountProfile(account).kind==='qat'?$('qatVariety').value:'',
+  personName:$('personName').value.trim(),gardenName:$('gardenName').value.trim(),
+  quantity:$('quantity').value,unitPrice:$('unitPrice').value,amount:Number($('amount').value),notes:$('notes').value.trim()
+ };
+ if(!item.amount||item.amount<=0){alert('يرجى إدخال مبلغ صحيح.');return;}
+ if(accountProfile(account).kind==='qat'&&kind==='بيع أجل / تسليم قات'&&item.quantity&&item.unitPrice&&Math.abs(item.amount-(Number(item.quantity)*Number(item.unitPrice)))>0.01){
+  if(!confirm('المبلغ لا يساوي العدد × سعر الربطة. هل تريد حفظه كما أدخلته؟'))return;
+ }
+ const index=txs.findIndex(t=>t.id===id);
+ if(index>=0)txs[index]=item;else txs.push(item);
+ persist();resetForm();renderTransactions();renderHome();renderAccounts();renderReport();
+ alert('تم حفظ العملية بنجاح.');
+}
+function editTx(id){
+ const t=txs.find(x=>x.id===id);if(!t)return;
+ showPage('transactions');
+ $('editId').value=t.id;$('account').value=t.account;updateFields();
+ $('date').value=t.date;
+ const oldKind=kindForTransaction(t);
+ if([...$('operationKind').options].some(o=>o.value===oldKind))$('operationKind').value=oldKind;
+ else $('operationKind').selectedIndex=0;
+ $('description').value=t.description;$('qatVariety').value=t.variety||'روس';
+ $('personName').value=t.personName||'';$('gardenName').value=t.gardenName||'';
+ $('quantity').value=t.quantity||'';$('unitPrice').value=t.unitPrice||'';$('amount').value=t.amount;$('notes').value=t.notes||'';
+ $('formTitle').textContent='تعديل العملية — '+t.account;updateFields();
+}
+function deleteTx(id){
+ if(!confirm('هل أنت متأكد من حذف هذه العملية؟'))return;
+ txs=txs.filter(t=>t.id!==id);
+ persist();renderTransactions();renderHome();renderAccounts();renderReport();
+}
+function tableHTML(list,actions=true){
+ if(!list.length)return '<div class="empty">لا توجد عمليات مسجلة حتى الآن.</div>';
+ return `<table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحساب</th><th>نوع العملية</th><th>البيان</th><th>العدد</th><th>سعر الوحدة</th><th>المبلغ</th><th>الرصيد بعد العملية</th>${actions?'<th class="no-print">إجراء</th>':''}</tr></thead><tbody>${list.map(t=>{
+ const before=txs.filter(x=>x.account===t.account&&(x.date<t.date||(x.date===t.date&&txs.indexOf(x)<=txs.indexOf(t))));
+ const kind=kindForTransaction(t);
+ const desc=(t.variety?`<span class="badge">${escapeHtml(t.variety)}</span> `:'')+escapeHtml(t.description)+(t.notes?'<div class="small">'+escapeHtml(t.notes)+'</div>':'');
+ const extraName=t.personName?`<div class="small">الاسم: ${escapeHtml(t.personName)}</div>`:(t.gardenName?`<div class="small">الجربة: ${escapeHtml(t.gardenName)}</div>`:'');
+ return `<tr><td>${escapeHtml(t.date)}</td><td>${weekday(t.date)}</td><td>${escapeHtml(t.account)}</td><td><span class="badge ${t.type==='out'?'out':''}">${escapeHtml(kind)}</span></td><td>${extraName}${desc}</td><td>${t.quantity?money(t.quantity):'—'}</td><td>${t.unitPrice?money(t.unitPrice):'—'}</td><td class="amount ${t.type==='in'?'positive':'negative'}">${t.type==='in'?'+':'−'} ${money(t.amount)}</td><td class="amount">${money(sumFor(before))}</td>${actions?`<td class="no-print"><button type="button" class="secondary" onclick="editTx('${t.id}')">تعديل</button> <button type="button" class="danger" onclick="deleteTx('${t.id}')">حذف</button></td>`:''}</tr>`;
+ }).join('')}</tbody></table>`;
+}
+function renderHome(){
+ const ins=txs.filter(t=>t.type==='in').reduce((s,t)=>s+Number(t.amount),0);
+ const outs=txs.filter(t=>t.type==='out').reduce((s,t)=>s+Number(t.amount),0);
+ $('totalIn').textContent=money(ins);$('totalOut').textContent=money(outs);$('netTotal').textContent=money(ins-outs);$('totalOps').textContent=txs.length;
+ $('accountTiles').innerHTML=accounts.map(a=>{
+  let x=accountTotals(a),p=accountProfile(a);
+  let labels=p.kind==='qat'?'بيع أجل: '+money(x.in)+' — سحب: '+money(x.out):(p.kind==='barrier'?'الدخل: '+money(x.in)+' — الخرج: '+money(x.out):((p.kind==='malaqat'||p.kind==='worker')?'آجل: '+money(x.in)+' — نقد: '+money(x.out):'الدخل: '+money(x.in)+' — الخرج: '+money(x.out)));
+  return `<button type="button" class="account-tile" onclick="openAccount('${escapeHtml(a)}')"><b>${escapeHtml(a)}</b><div class="small">${p.kind==='malaqat'\vert{}\vert{}p.kind==='worker'?'المتبقي':'الرصيد الحالي'}</div><strong>${money(x.balance)} ر.ي</strong><div class="small">${labels}</div></button>`;
+ }).join('');
+ const recent=[...txs].sort((a,b)=>b.date.localeCompare(a.date)||txs.indexOf(b)-txs.indexOf(a)).slice(0,6);
+ $('recentTable').innerHTML=tableHTML(recent,false);
+}
+function openAccount(a){
+ showPage('transactions');
+ $('account').value=a;updateFields();
+ $('formTitle').textContent='إضافة عملية جديدة — '+a;
+ $('filterAccount').value=a;renderTransactions();
+}
+function renderTransactions(){
+ let list=[...txs].sort((a,b)=>a.date.localeCompare(b.date)||txs.indexOf(a)-txs.indexOf(b));
+ const acc=$('filterAccount').value,from=$('fromDate').value,to=$('toDate').value,q=$('searchText').value.trim().toLowerCase();
+ list=list.filter(t=>(!acc||t.account===acc)&&(!from||t.date>=from)&&(!to||t.date<=to)&&(!q||(t.description+' '+t.notes).toLowerCase().includes(q)));
+ $('transactionsTable').innerHTML=tableHTML(list);
+}
+function renderAccounts(){
+ $('accountSummary').innerHTML=`<table><thead><tr><th>الحساب</th><th>إجمالي الدخل / الآجل</th><th>إجمالي الخرج / النقد / السحب</th><th>الرصيد / المتبقي</th><th>عدد العمليات</th></tr></thead><tbody>${accounts.map(a=>{ let x=accountTotals(a),p=accountProfile(a); let first=p.kind==='qat'?'إجمالي البيع الآجل':p.kind==='barrier'?'إجمالي الدخل':(p.kind==='malaqat'\vert{}\vert{}p.kind==='worker'?'إجمالي الآجل':'إجمالي الدخل'); let second=p.kind==='qat'?'إجمالي السحب':p.kind==='barrier'?'إجمالي الخرج':(p.kind==='malaqat'\vert{}\vert{}p.kind==='worker'?'إجمالي النقد':'إجمالي الخرج'); return `<tr><td><b>${escapeHtml(a)}</b><div class="small">${first} / ${second}</div></td><td class="amount positive">${money(x.in)}</td><td class="amount negative">${money(x.out)}</td><td class="amount"><b>${money(x.balance)}</b></td><td>${x.count}</td></tr>`; }).join('')}</tbody></table>`; } function addAccount(){ let a=$('newAccount').value.trim(); if(!a)return alert('اكتب اسم الحساب أولاً.'); if(accounts.includes(a))return alert('هذا الحساب موجود بالفعل.'); accounts.push(a);$('newAccount').value='';persist();populateSelects();renderAccounts();renderHome(); } function getFilteredReportData(){ const acc=$('reportAccount').value,from=$('reportFrom').value,to=$('reportTo').value; const list=txs.filter(t=>(!acc\vert{}\vert{}t.account===acc)&&(!from\vert{}\vert{}t.date>=from)&&(!to\vert{}\vert{}t.date<=to)).sort((a,b)=>a.date.localeCompare(b.date)\vert{}\vert{}txs.indexOf(a)-txs.indexOf(b)); const ins=list.filter(t=>t.type==='in').reduce((s,t)=>s+Number(t.amount),0); const outs=list.filter(t=>t.type==='out').reduce((s,t)=>s+Number(t.amount),0); const profile=accountProfile(acc),isQat=profile.kind==='qat',isDue=profile.kind==='malaqat'\vert{}\vert{}profile.kind==='worker'; const title=acc?`كشف حساب ${acc}`:'كشف حساب شامل';
+ const period=(from||to)?`الفترة: ${from?from:'البداية'} إلى ${to?to:'حتى اليوم'}`:'الفترة: جميع العمليات المسجلة';
+ return {acc,from,to,list,ins,outs,profile,isQat,isDue,title,period};
+}
+function renderReport(){
+ const {list,ins,outs}=getFilteredReportData();
+ $('reportContent').innerHTML=`<div class="cards"
