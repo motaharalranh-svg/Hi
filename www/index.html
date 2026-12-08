@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075642">
+<title>دفتر الحسابات اليومية</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f5;font-family:Tahoma,Arial,sans-serif;color:#172522;direction:rtl}
+header{background:#075642;color:#fff;padding:18px 14px}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0 0 4px;font-size:22px}
+.sub{font-size:12px;opacity:.85}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.nav button{background:#fff;color:#075642;border:1px solid #d2ded8;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer;font-family:inherit}
+.nav button.active{background:#075642;color:#fff;border-color:#075642}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.card,.panel{background:#fff;border:1px solid #dce5e1;border-radius:14px;padding:14px;margin-bottom:14px}
+.card .lbl{font-size:12px;color:#687872;margin-bottom:6px}
+.card strong{font-size:20px;color:#075642;display:block}
+.card.red strong{color:#b94b55}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+h2{margin:0;font-size:18px;color:#075642}
+h3{margin:0 0 10px;font-size:15px;color:#075642}
+button{font-family:inherit;cursor:pointer}
+.btn{background:#075642;color:#fff;border:0;border-radius:9px;padding:10px 14px;font-weight:bold}
+.btn2{background:#eaf3ee;color:#075642;border:1px solid #cce0d5;border-radius:9px;padding:9px 12px;font-weight:bold}
+.btn-wa{background:#128c7e;color:#fff;border:0;border-radius:9px;padding:9px 12px;font-weight:bold}
+.btn-del{background:#fdeaea;color:#a3343e;border:1px solid #f2c9c9;border-radius:8px;padding:6px 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+label{display:block;font-size:12px;color:#52635d;margin-bottom:4px}
+input,select{width:100%;padding:10px;border:1px solid #cddad4;border-radius:9px;font-family:inherit;font-size:14px;background:#fff;color:#172522}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid #e2eae6;text-align:right}
+th{background:#eef3f0;color:#223831}
+.in{color:#075642;font-weight:bold}
+.out{color:#b94b55;font-weight:bold}
+.acc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acc-box{background:#f8fbf9;border:1px solid #dce5e1;border-radius:12px;padding:12px;text-align:right}
+.acc-box b{display:block;color:#075642;margin-bottom:4px}
+.hide{display:none}
+.empty{text-align:center;color:#71807b;padding:20px}
+.small{font-size:12px;color:#687872}
+.rep-banner{background:#f2faf5;border:1px solid #c7dfd2;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(min-width:700px){
+  .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .acc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div>
+   <h1>دفتر الحسابات اليومية</h1>
+   <div class="sub">إدارة حسابات القات والجرب والملقط والعامل</div>
+  </div>
+  <div class="row-btns">
+   <button type="button" class="btn2" onclick="exportBackup()">تصدير نسخة</button>
+   <button type="button" class="btn2" onclick="document.getElementById('impFile').click()">استعادة نسخة</button>
+   <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+  </div>
+ </div>
+</header>
+
+<div class="wrap">
+ <div class="nav">
+  <button type="button" id="tab-home" class="active" onclick="goPage('home')">الرئيسية</button>
+  <button type="button" id="tab-tx" onclick="goPage('tx')">إضافة / سجل العمليات</button>
+  <button type="button" id="tab-acc" onclick="goPage('acc')">الحسابات</button>
+  <button type="button" id="tab-rep" onclick="goPage('rep')">التقارير</button>
+ </div>
+
+ <div id="page-home">
+  <div class="cards">
+   <div class="card"><div class="lbl">إجمالي الدخل</div><strong id="h-in">0</strong></div>
+   <div class="card red"><div class="lbl">إجمالي الخرج</div><strong id="h-out">0</strong></div>
+   <div class="card"><div class="lbl">صافي الرصيد</div><strong id="h-net">0</strong></div>
+   <div class="card"><div class="lbl">عدد العمليات</div><strong id="h-cnt">0</strong></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h2>الحسابات</h2><button type="button" class="btn" onclick="goPage('tx')">＋ إضافة عملية</button></div>
+   <div class="acc-grid" id="h-accs"></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h2>آخر العمليات</h2><button type="button" class="btn2" onclick="goPage('tx')">عرض الكل</button></div>
+   <div class="tablewrap" id="h-recent"></div>
+  </div>
+ </div>
+
+ <div id="page-tx" class="hide">
+  <div class="panel">
+   <h2 id="f-title">إضافة عملية جديدة</h2>
+   <input type="hidden" id="f-id" value="">
+   <div class="grid">
+    <div><label>الحساب</label><select id="f-acc" onchange="onAccChange()"></select></div>
+    <div><label>التاريخ</label><input type="date" id="f-date"></div>
+    <div><label>نوع العملية</label><select id="f-kind" onchange="onKindChange()"></select></div>
+    <div id="box-person" class="hide"><label id="lbl-person">الاسم</label><input type="text" id="f-person" placeholder="اكتب الاسم"></div>
+    <div id="box-garden" class="hide"><label>اسم الجربة</label><input type="text" id="f-garden" placeholder="اكتب اسم الجربة"></div>
+    <div id="box-var" class="hide"><label>نوع القات</label><select id="f-var"><option value="روس">روس</option><option value="عواض">عواض</option></select></div>
+    <div id="box-qty" class="hide"><label>العدد</label><input type="number" id="f-qty" step="any" oninput="calcQat()"></div>
+    <div id="box-price" class="hide"><label>سعر الربطة</label><input type="number" id="f-price" step="any" oninput="calcQat()"></div>
+    <div><label>المبلغ (ريال يمني)</label><input type="number" id="f-amt" step="any" placeholder="0"></div>
+    <div style="grid-column:1/-1"><label>البيان</label><input type="text" id="f-desc" placeholder="تفاصيل العملية"></div>
+    <div style="grid-column:1/-1"><label>ملاحظات</label><input type="text" id="f-notes" placeholder="اختياري"></div>
+   </div>
+   <div class="row-btns">
+    <button type="button" class="btn" onclick="saveTx()">حفظ العملية</button>
+    <button type="button" class="btn2" onclick="resetForm()">إلغاء / تفريغ</button>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>سجل العمليات</h2>
+   <div class="grid" style="margin-bottom:10px">
+    <div><label>تصفية بالحساب</label><select id="flt-acc" onchange="renderTx()"><option value="">كل الحسابات</option></select></div>
+    <div><label>من تاريخ</label><input type="date" id="flt-from" onchange="renderTx()"></div>
+    <div><label>إلى تاريخ</label><input type="date" id="flt-to" onchange="renderTx()"></div>
+   </div>
+   <div class="tablewrap" id="tx-table"></div>
+  </div>
+ </div>
+
+ <div id="page-acc" class="hide">
+  <div class="panel">
+   <h2>ملخص الحسابات</h2>
+   <div class="tablewrap" id="acc-table"></div>
+  </div>
+  <div class="panel">
+   <h3>إضافة حساب جديد</h3>
+   <div class="grid">
+    <div><label>اسم الحساب</label><input type="text" id="new-acc" placeholder="مثال: حساب سلف"></div>
+    <div style="display:flex;align-items:flex-end"><button type="button" class="btn" onclick="addAcc()">إضافة</button></div>
+   </div>
+  </div>
+ </div>
+
+ <div id="page-rep" class="hide">
+  <div class="panel">
+   <div class="panel-head">
+    <h2>التقرير التفصيلي</h2>
+    <div class="row-btns">
+     <button type="button" class="btn2" onclick="copyFormattedReport()">نسخ الكشف منسق</button>
+     <button type="button" class="btn-wa" onclick="shareWA()">مشاركة واتساب</button>
+    </div>
+   </div>
+   <div class="grid" style="margin-bottom:10px">
+    <div><label>الحساب</label><select id="rep-acc" onchange="renderRep()"><option value="">كل الحسابات</option></select></div>
+    <div><label>من تاريخ</label><input type="date" id="rep-from" onchange="renderRep()"></div>
+    <div><label>إلى تاريخ</label><input type="date" id="rep-to" onchange="renderRep()"></div>
+   </div>
+   <div id="rep-body"></div>
+  </div>
+ </div>
+</div>
+
+<script>
+var BASE_ACCS = ['حساب القات', 'حسابات الجربه', 'الملقط', 'العامل'];
+var accs = BASE_ACCS.slice();
+var listTx = [];
+
+try {
+  var sAcc = localStorage.getItem('da_accounts');
+  if (sAcc) {
+    var pAcc = JSON.parse(sAcc);
+    if (pAcc && pAcc.length) accs = pAcc;
+  }
+  var sTx = localStorage.getItem('da_transactions');
+  if (sTx) {
+    var pTx = JSON.parse(sTx);
+    if (pTx && pTx.length) listTx = pTx;
+  }
+} catch (e) {}
+
+function saveStore() {
+  try {
+    localStorage.setItem('da_accounts', JSON.stringify(accs));
+    localStorage.setItem('da_transactions', JSON.stringify(listTx));
+  } catch (e) {}
+}
+
+function fmt(n) {
+  var num = Number(n) || 0;
+  return num.toLocaleString('en-US', {maximumFractionDigits: 2});
+}
+
+function todayStr() {
+  var d = new Date();
+  var m = String(d.getMonth() + 1);
+  var day = String(d.getDate());
+  if (m.length === 1) m = '0' + m;
+  if (day.length === 1) day = '0' + day;
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+function dayName(ds) {
+  if (!ds) return '—';
+  var parts = ds.split('-');
+  if (parts.length < 3) return '—';
+  var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  var names = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  return names[dt.getDay()] || '—';
+}
+
+function goPage(p) {
+  document.getElementById('page-home').className = (p === 'home') ? '' : 'hide';
+  document.getElementById('page-tx').className = (p === 'tx') ? '' : 'hide';
+  document.getElementById('page-acc').className = (p === 'acc') ? '' : 'hide';
+  document.getElementById('page-rep').className = (p === 'rep') ? '' : 'hide';
+
+  document.getElementById('tab-home').className = (p === 'home') ? 'active' : '';
+  document.getElementById('tab-tx').className = (p === 'tx') ? 'active' : '';
+  document.getElementById('tab-acc').className = (p === 'acc') ? 'active' : '';
+  document.getElementById('tab-rep').className = (p === 'rep') ? 'active' : '';
+
+  if (p === 'home') renderHome();
+  if (p === 'tx') renderTx();
+  if (p === 'acc') renderAcc();
+  if (p === 'rep') renderRep();
+}
+
+function fillSelects() {
+  var html = '';
+  for (var i = 0; i < accs.length; i++) {
+    html += '<option value="' + accs[i] + '">' + accs[i] + '</option>';
+  }
+  document.getElementById('f-acc').innerHTML = html;
+  document.getElementById('flt-acc').innerHTML = '<option value="">كل الحسابات</option>' + html;
+  document.getElementById('rep-acc').innerHTML = '<option value="">كل الحسابات</option>' + html;
+}
+
+function onAccChange() {
+  var a = document.getElementById('f-acc').value;
+  var kSel = document.getElementById('f-kind');
+  var opts = [];
+  if (a === 'حساب القات') {
+    opts = ['بيع أجل / تسليم قات', 'سحب'];
+  } else if (a === 'حسابات الجربه') {
+    opts = ['الدخل', 'الخرج'];
+  } else if (a === 'الملقط' || a === 'العامل') {
+    opts = ['آجل', 'نقد'];
+  } else {
+    opts = ['الدخل', 'الخرج', 'آجل', 'نقد', 'سحب'];
+  }
+  var kHtml = '';
+  for (var i = 0; i < opts.length; i++) {
+    kHtml += '<option value="' + opts[i] + '">' + opts[i] + '</option>';
+  }
+  kSel.innerHTML = kHtml;
+  onKindChange();
+}
+
+function onKindChange() {
+  var a = document.getElementById('f-acc').value;
+  var k = document.getElementById('f-kind').value;
+  var isQatSale = (a === 'حساب القات' && k === 'بيع أجل / تسليم قات');
+  var isPerson = (a === 'الملقط' || a === 'العامل');
+  var isGarden = (a === 'حسابات الجربه');
+
+  document.getElementById('box-person').className = isPerson ? '' : 'hide';
+  document.getElementById('lbl-person').innerHTML = (a === 'العامل') ? 'اسم العامل' : 'اسم الملقط';
+  document.getElementById('box-garden').className = isGarden ? '' : 'hide';
+  document.getElementById('box-var').className = isQatSale ? '' : 'hide';
+  document.getElementById('box-qty').className = isQatSale ? '' : 'hide';
+  document.getElementById('box-price').className = isQatSale ? '' : 'hide';
+}
+
+function calcQat() {
+  var a = document.getElementById('f-acc').value;
+  var k = document.getElementById('f-kind').value;
+  if (a !== 'حساب القات' || k !== 'بيع أجل / تسليم قات') return;
+  var q = Number(document.getElementById('f-qty').value) || 0;
+  var p = Number(document.getElementById('f-price').value) || 0;
+  if (q > 0 && p > 0) {
+    document.getElementById('f-amt').value = (q * p);
+  }
+}
+
+function getFlow(a, k) {
+  if (k === 'سحب' || k === 'الخرج' || k === 'نقد' || k === 'مصروف') return 'out';
+  return 'in';
+}
+
+function saveTx() {
+  var amt = Number(document.getElementById('f-amt').value);
+  var dt = document.getElementById('f-date').value;
+  var desc = document.getElementById('f-desc').value;
+  if (!dt || !amt || amt <= 0) {
+    alert('يرجى إدخال التاريخ ومبلغ صحيح أكبر من صفر');
+    return;
+  }
+  var id = document.getElementById('f-id').value || String(new Date().getTime());
+  var a = document.getElementById('f-acc').value;
+  var k = document.getElementById('f-kind').value;
+  var item = {
+    id: id,
+    account: a,
+    date: dt,
+    kind: k,
+    type: getFlow(a, k),
+    personName: document.getElementById('f-person').value,
+    gardenName: document.getElementById('f-garden').value,
+    variety: document.getElementById('f-var').value,
+    quantity: document.getElementById('f-qty').value,
+    unitPrice: document.getElementById('f-price').value,
+    amount: amt,
+    description: desc || k,
+    notes: document.getElementById('f-notes').value
+  };
+
+  var idx = -1;
+  for (var i = 0; i < listTx.length; i++) {
+    if (listTx[i].id === id) { idx = i; break; }
+  }
+  if (idx >= 0) listTx[idx] = item;
+  else listTx.push(item);
+
+  saveStore();
+  resetForm();
+  renderHome();
+  renderTx();
+  renderAcc();
+  renderRep();
+  alert('تم حفظ العملية بنجاح');
+}
+
+function resetForm() {
+  document.getElementById('f-id').value = '';
+  document.getElementById('f-title').innerHTML = 'إضافة عملية جديدة';
+  document.getElementById('f-date').value = todayStr();
+  document.getElementById('f-person').value = '';
+  document.getElementById('f-garden').value = '';
+  document.getElementById('f-qty').value = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-amt').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-notes').value = '';
+  onKindChange();
+}
+
+function editTx(id) {
+  for (var i = 0; i < listTx.length; i++) {
+    if (listTx[i].id === id) {
+      var t = listTx[i];
+      goPage('tx');
+      document.getElementById('f-id').value = t.id;
+      document.getElementById('f-title').innerHTML = 'تعديل عملية';
+      document.getElementById('f-acc').value = t.account;
+      onAccChange();
+      document.getElementById('f-date').value = t.date;
+      document.getElementById('f-kind').value = t.kind;
+      onKindChange();
+      document.getElementById('f-person').value = t.personName || '';
+      document.getElementById('f-garden').value = t.gardenName || '';
+      document.getElementById('f-var').value = t.variety || 'روس';
+      document.getElementById('f-qty').value = t.quantity || '';
+      document.getElementById('f-price').value = t.unitPrice || '';
+      document.getElementById('f-amt').value = t.amount;
+      document.getElementById('f-desc').value = t.description || '';
+      document.getElementById('f-notes').value = t.notes || '';
+      return;
+    }
+  }
+}
+
+function delTx(id) {
+  if (!confirm('حذف هذه العملية؟')) return;
+  var next = [];
+  for (var i = 0; i < listTx.length; i++) {
+    if (listTx[i].id !== id) next.push(listTx[i]);
+  }
+  listTx = next;
+  saveStore();
+  renderHome();
+  renderTx();
+  renderAcc();
+  renderRep();
+}
+
+function buildRowsHtml(arr, withActions) {
+  if (!arr || !arr.length) return '<div class="empty">لا توجد عمليات مسجلة</div>';
+  var h = '<table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحساب</th><th>النوع</th><th>البيان</th><th>المبلغ</th>';
+  if (withActions) h += '<th>إجراء</th>';
+  h += '</tr></thead><tbody>';
+
+  for (var i = 0; i < arr.length; i++) {
+    var t = arr[i];
+    var extra = '';
+    if (t.personName) extra += ' (' + t.personName + ')';
+    if (t.gardenName) extra += ' (' + t.gardenName + ')';
+    var cls = (t.type === 'out') ? 'out' : 'in';
+    var sign = (t.type === 'out') ? '− ' : '+ ';
+    h += '<tr>';
+    h += '<td>' + t.date + '</td>';
+    h += '<td>' + dayName(t.date) + '</td>';
+    h += '<td>' + t.account + '</td>';
+    h += '<td>' + t.kind + '</td>';
+    h += '<td>' + (t.description || '') + extra + '</td>';
+    h += '<td class="' + cls + '">' + sign + fmt(t.amount) + '</td>';
+    if (withActions) {
+      h += '<td><button type="button" class="btn2" onclick="editTx(\'' + t.id + '\')">تعديل</button> <button type="button" class="btn-del" onclick="delTx(\'' + t.id + '\')">حذف</button></td>';
+    }
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  return h;
+}
+
+function buildStatementTableHtml(arr) {
+  if (!arr || !arr.length) return '<div class="empty">لا توجد عمليات ضمن هذه الفترة</div>';
+  var running = 0;
+  var h = '<table><thead><tr>' +
+    '<th>#</th><th>التاريخ</th><th>اليوم</th><th>الحساب</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>الرصيد</th>' +
+    '</tr></thead><tbody>';
+
+  for (var i = 0; i < arr.length; i++) {
+    var t = arr[i];
+    var amt = Number(t.amount) || 0;
+    running += (t.type === 'out') ? -amt : amt;
+    var extra = '';
+    if (t.personName) extra += ' (' + t.personName + ')';
+    if (t.gardenName) extra += ' (' + t.gardenName + ')';
+    var cls = (t.type === 'out') ? 'out' : 'in';
+    var sign = (t.type === 'out') ? '− ' : '+ ';
+    h += '<tr>';
+    h += '<td>' + (i + 1) + '</td>';
+    h += '<td>' + t.date + '</td>';
+    h += '<td>' + dayName(t.date) + '</td>';
+    h += '<td>' + t.account + '</td>';
+    h += '<td>' + t.kind + '</td>';
+    h += '<td>' + (t.description || '') + extra + '</td>';
+    h += '<td class="' + cls + '">' + sign + fmt(amt) + '</td>';
+    h += '<td><b>' + fmt(running) + '</b></td>';
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  return h;
+}
+
+function renderHome() {
+  var sumIn = 0, sumOut = 0;
+  for (var i = 0; i < listTx.length; i++) {
+    if (listTx[i].type === 'out') sumOut += Number(listTx[i].amount) || 0;
+    else sumIn += Number(listTx[i].amount) || 0;
+  }
+  document.getElementById('h-in').innerHTML = fmt(sumIn);
+  document.getElementById('h-out').innerHTML = fmt(sumOut);
+  document.getElementById('h-net').innerHTML = fmt(sumIn - sumOut);
+  document.getElementById('h-cnt').innerHTML = listTx.length;
+
+  var accHtml = '';
+  for (var j = 0; j < accs.length; j++) {
+    var aName = accs[j];
+    var aIn = 0, aOut = 0;
+    for (var k = 0; k < listTx.length; k++) {
+      if (listTx[k].account === aName) {
+        if (listTx[k].type === 'out') aOut += Number(listTx[k].amount) || 0;
+        else aIn += Number(listTx[k].amount) || 0;
+      }
+    }
+    accHtml += '<div class="acc-box"><b>' + aName + '</b><div>الرصيد: <b>' + fmt(aIn - aOut) + '</b>
