@@ -1,0 +1,6 @@
+{
+  "appId": "com.daftar.alhisabat",
+  "appName": "دفتر الحسابات اليومية",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
