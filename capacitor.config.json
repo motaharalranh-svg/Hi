@@ -1,6 +1,5 @@
 {
-  "appId": "com.daftar.alhisabat",
-  "appName": "دفتر الحسابات اليومية",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "appId": "com.yemen.qat.plotaccounts",
+  "appName": "حسابات القات والجربة",
+  "webDir": "www"
 }
